@@ -144,7 +144,9 @@ export function seek(pos: number) {
   transport.set({ pos });
 }
 export async function record() {
-  if (transport.get().recording) return stop();
+  const state = transport.get();
+  if (state.recording) return stop();
+  const wasPlaying = state.playing;
   const p = projectStore.get().p;
   const sel = p.tracks.find((t) => t.id === ui.get().track);
   const target = p.tracks.find((t) => t.arm) ?? sel;
@@ -158,7 +160,7 @@ export async function record() {
   chunks = [];
   recTrack = target.id;
   ui.set({ track: target.id });
-  post({ type: "record", pos: transport.get().pos, countIn: micStore.get().countIn });
+  post({ type: "record", pos: transport.get().pos, countIn: !wasPlaying && micStore.get().countIn });
   transport.set({ playing: true, recording: true, recStart: transport.get().pos, recLength: 0 });
 }
 
